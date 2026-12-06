@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LE KCM BEATS STORE</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --card: #121622;
+      --card-2: #181e2e;
+      --text: #f4f6fb;
+      --muted: #9aa4b8;
+      --gold: #f5b942;
+      --cyan: #22d3ee;
+      --border: rgba(255, 255, 255, 0.1);
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 24px;
+      background: rgba(18, 22, 34, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+    }
+
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, input, select {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    button {
+      cursor: pointer;
+      padding: 9px 14px;
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    button:hover { border-color: var(--gold); }
+    button.primary { background: var(--gold); color: #090b10; border-color: var(--gold); }
+    button.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+
+    input, select {
+      padding: 9px 12px;
+      background: #0c1019;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .container { max-width: 1080px; margin: 24px auto; padding: 0 20px; }
+    .banner {
+      background: linear-gradient(90deg, rgba(245, 185, 66, 0.14), rgba(34, 211, 238, 0.12));
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .meta { color: var(--muted); font-size: 0.88rem; }
+    .tag-badge {
+      display: inline-block;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .checkout-box {
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 28px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .delivery-box {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    pre {
+      background: #090c14;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 100 100" aria-label="Logo KCM">
+        <circle cx="50" cy="50" r="46" fill="#141926" stroke="#f5b942" stroke-width="4" />
+        <text x="50" y="57" text-anchor="middle" fill="#f5b942" font-size="26" font-weight="900">KCM</text>
+      </svg>
+      <span>LE KCM BEATS STORE</span>
+    </div>
+
+    <nav>
+      <button onclick="showSection('store')">Catalogue</button>
+      <button onclick="showSection('rules')">Tag & Licences</button>
+      <button onclick="openAdminGate()">Espace Admin</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="banner">
+      <strong>Règle officielle :</strong> Tous les sons contiennent toujours le tag
+      <span class="tag-badge">KCM WHAT A BEAT</span> répété au moins 1 fois.
+      E-mail obligatoire avant l'achat pour l'envoi de la prod, du reçu et de la licence.
+    </div>
+
+    <div id="delivery-notice"></div>
+
+    <!-- SECTION CATALOGUE -->
+    <section id="store" class="section active">
+      <h2>Prods disponibles</h2>
+      <p class="meta">Choisis une prod et une licence (MP3 dès 10 $, WAV + Stems dès 30 $, Exclusive dès 70 $).</p>
+      <div id="beats-list" class="grid" style="margin-top: 16px;"></div>
+
+      <div class="checkout-box">
+        <h3>Paiement Stripe (E-mail obligatoire)</h3>
+        <div class="form-grid">
+          <div>
+            <label class="meta">Adresse e-mail de l'acheteur *</label>
+            <input type="email" id="buyer-email" placeholder="artiste@exemple.com" required />
+          </div>
+          <div>
+            <label class="meta">Prod sélectionnée</label>
+            <select id="selected-beat"></select>
+          </div>
+          <div>
+            <label class="meta">Type de licence</label>
+            <select id="selected-license" onchange="updatePricePreview()">
+              <option value="mp3">Licence MP3 (dès 10 $)</option>
+              <option value="wav_stems">Licence WAV + Stems (dès 30 $)</option>
+              <option value="exclusive">Licence Exclusive (dès 70 $ — retire la prod)</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="price-preview" style="margin: 10px 0; font-weight: 700; color: var(--gold);"></p>
+        <button class="primary" onclick="payWithStripe()">Payer avec Stripe</button>
+      </div>
+    </section>
+
+    <!-- SECTION TAG & LICENCES -->
+    <section id="rules" class="section">
+      <h2>Tag & Fonctionnement des Licences</h2>
+      <div class="card" style="margin-top: 14px;">
+        <p><strong>Tag producteur :</strong> Chaque instru inclut obligatoirement le tag <strong>« KCM WHAT A BEAT »</strong> répété au moins une fois.</p>
+        <p><strong>Livraison :</strong> L'acheteur doit renseigner son e-mail avant l'achat afin de recevoir la prod, le reçu et la licence.</p>
+        <p><strong>Licence Exclusive :</strong> Lorsqu'une licence <em>Exclusive</em> est achetée, la prod est automatiquement retirée de la vente. Pour les licences non-exclusives (<em>MP3</em> ou <em>WAV + Stems</em>), la prod reste disponible.</p>
+      </div>
+    </section>
+
+    <!-- SECTION ADMIN (VISIBLE UNIQUEMENT APRÈS CONNEXION) -->
+    <section id="admin" class="section">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <h2>Espace Admin Privé</h2>
+        <button class="danger" onclick="lockAdmin()">Verrouiller l'Admin</button>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <h3>Ajouter une prod & définir les prix des licences</h3>
+        <div class="form-grid">
+          <input type="text" id="new-title" placeholder="Titre de la prod (ex: Matadi Night)" />
+          <input type="text" id="new-genre" placeholder="Genre & BPM (ex: Drill • 142 BPM)" />
+          <input type="number" id="new-mp3" min="10" value="10" placeholder="Prix MP3 ($ >= 10)" />
+          <input type="number" id="new-wav" min="30" value="30" placeholder="Prix WAV+Stems ($ >= 30)" />
+          <input type="number" id="new-excl" min="70" value="70" placeholder="Prix Exclusive ($ >= 70)" />
+          <input type="url" id="new-stripe-link" placeholder="Lien Stripe Payment Link (optionnel)" />
+        </div>
+        <button class="primary" onclick="addBeat()">Ajouter la prod</button>
+      </div>
+
+      <div class="card" style="margin-top: 18px;">
+        <h3>Commandes & Licences enregistrées</h3>
+        <pre id="orders-log">Aucune commande enregistrée pour l'instant.</pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kcm_store_data_v1";
+    const ADMIN_PASS_KEY = "kcm_admin_code_v1";
+    const PENDING_ORDER_KEY = "kcm_pending_stripe_order";
+
+    // Remplace ces liens par tes vrais Payment Links créés dans ton Dashboard Stripe
+    const STRIPE_LINKS = {
+      mp3: "https://buy.stripe.com/test_REMPLACE_MP3",
+      wav_stems: "https://buy.stripe.com/test_REMPLACE_WAV_STEMS",
+      exclusive: "https://buy.stripe.com/test_REMPLACE_EXCLUSIVE"
+    };
+
+    const defaultState = {
+      beats: [
+        {
+          id: "beat-1",
+          title: "KCM SHADOW DRILL",
+          genre: "Drill • 144 BPM",
+          prices: { mp3: 10, wav_stems: 30, exclusive: 70 },
+          soldExclusive: false,
+          stripeLinks: {}
+        },
+        {
+          id: "beat-2",
+          title: "KCM ROYAL AFRO",
+          genre: "Afro • 108 BPM",
+          prices: { mp3: 15, wav_stems: 35, exclusive: 85 },
+          soldExclusive: false,
+          stripeLinks: {}
+        }
+      ],
+      orders: []
+    };
+
+    let state = loadState();
+    let adminUnlocked = false;
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.beats)) return saved;
+      } catch (e) {}
+      return structuredClone(defaultState);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showSection(id) {
+      if (id === "admin" && !adminUnlocked) {
+        openAdminGate();
+        return;
+      }
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === "admin") renderOrders();
+    }
+
+    function openAdminGate() {
+      let secret = localStorage.getItem(ADMIN_PASS_KEY);
+      if (!secret) {
+        const created = prompt("Première connexion Admin : crée ton code secret personnel :");
+        if (!created || created.trim().length < 4) {
+          alert("Code annulé ou trop court (4 caractères minimum).");
+          return;
+        }
+        secret = created.trim();
+        localStorage.setItem(ADMIN_PASS_KEY, secret);
+        adminUnlocked = true;
+        showSection("admin");
+        return;
+      }
+
+      const attempt = prompt("Entre ton code secret Admin :");
+      if (attempt === secret) {
+        adminUnlocked = true;
+        showSection("admin");
+      } else {
+        alert("Code incorrect.");
+      }
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      showSection("store");
+    }
+
+    function renderStore() {
+      const list = document.getElementById("beats-list");
+      const select = document.getElementById("selected-beat");
+      const availableBeats = state.beats.filter(b => !b.soldExclusive);
+
+      list.innerHTML = availableBeats.map(beat => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${escapeHtml(beat.title)}</strong>
+            <span class="tag-badge">Tag: KCM WHAT A BEAT (x1 min)</span>
+          </div>
+          <div class="meta">${escapeHtml(beat.genre)}</div>
+          <div class="meta">
+            MP3 : <strong>${beat.prices.mp3} $</strong> •
+            WAV+Stems : <strong>${beat.prices.wav_stems} $</strong> •
+            Exclusive : <strong>${beat.prices.exclusive} $</strong>
+          </div>
+          <button onclick="selectBeat('${beat.id}')">Choisir cette prod</button>
+        </div>
+      `).join("") || "<p class='meta'>Toutes les exclusivités ont été vendues.</p>";
+
+      select.innerHTML = availableBeats.map(b =>
+        `<option value="${b.id}">${escapeHtml(b.title)}</option>`
+      ).join("");
+
+      updatePricePreview();
+    }
+
+    function selectBeat(beatId) {
+      document.getElementById("selected-beat").value = beatId;
+      updatePricePreview();
+      document.querySelector(".checkout-box").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function updatePricePreview() {
+      const beatId = document.getElementById("selected-beat").value;
+      const license = document.getElementById("selected-license").value;
+      const beat = state.beats.find(b => b.id === beatId);
+      const preview = document.getElementById("price-preview");
+
+      if (!beat) {
+        preview.textContent = "Aucune prod disponible.";
+        return;
+      }
+
+      const amount = beat.prices[license];
+      const exclNote = license === "exclusive"
+        ? " — Cette prod sera automatiquement retirée après achat exclusif."
+        : " — Licence non-exclusive (la prod reste disponible).";
+      preview.textContent = `Montant à payer : ${amount} $ (${license.toUpperCase()})${exclNote}`;
+    }
+
+    function payWithStripe() {
+      const email = document.getElementById("buyer-email").value.trim();
+      const beatId = document.getElementById("selected-beat").value;
+      const license = document.getElementById("selected-license").value;
+      const beat = state.beats.find(b => b.id === beatId && !b.soldExclusive);
+
+      if (!email || !email.includes("@")) {
+        alert("Merci d'entrer une adresse e-mail valide avant de payer.");
+        return;
+      }
+      if (!beat) {
+        alert("Cette prod n'est plus disponible.");
+        return;
+      }
+
+      const pendingOrder = {
+        id: "KCM-" + Date.now(),
+        email,
+        beatId: beat.id,
+        beatTitle: beat.title,
+        license,
+        amountUsd: beat.prices[license],
+        isExclusive: license === "exclusive",
+        producerTag: "KCM WHAT A BEAT (répété au moins 1 fois)",
+        date: new Date().toISOString()
+      };
+
+      localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(pendingOrder));
+
+      const link = beat.stripeLinks?.[license] || STRIPE_LINKS[license];
+      if (!link || link.includes("REMPLACE_")) {
+        alert("Ajoute d'abord ton vrai lien Stripe Payment Link dans STRIPE_LINKS (ou dans l'Admin).");
+        return;
+      }
+
+      const url = new URL(link);
+      url.searchParams.set("prefilled_email", email);
+      window.location.href = url.toString();
+    }
+
+    function handleReturnFromStripe() {
+      const params = new URLSearchParams(window.location.search);
+      const pendingRaw = localStorage.getItem(PENDING_ORDER_KEY);
+      if (params.get("paid") === "1" && pendingRaw) {
+        const order = JSON.parse(pendingRaw);
+        state.orders.unshift(order);
+
+        if (order.isExclusive) {
+          const beat = state.beats.find(b => b.id === order.beatId);
+          if (beat) beat.soldExclusive = true;
+        }
+
+        saveState();
+        localStorage.removeItem(PENDING_ORDER_KEY);
+        renderStore();
+
+        document.getElementById("delivery-notice").innerHTML = `
+          <div class="delivery-box">
+            <strong>Paiement validé — Envoi préparé pour ${escapeHtml(order.email)}</strong>
+            <p class="meta" style="margin-top:6px;">
+              Référence : <strong>${escapeHtml(order.id)}</strong> •
+              Prod : <strong>${escapeHtml(order.beatTitle)}</strong> •
+              Licence : <strong>${escapeHtml(order.license.toUpperCase())}</strong> (${order.amountUsd} $)<br/>
+              Tag inclus : <strong>KCM WHAT A BEAT</strong> (répété au moins 1 fois) •
+              Reçu + Contrat de licence + Prod associés à l'e-mail ${escapeHtml(order.email)}.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    function addBeat() {
+      const title = document.getElementById("new-title").value.trim();
+      const genre = document.getElementById("new-genre").value.trim() || "Beat • 140 BPM";
+      const mp3 = Math.max(10, Number(document.getElementById("new-mp3").value) || 10);
+      const wav_stems = Math.max(30, Number(document.getElementById("new-wav").value) || 30);
+      const exclusive = Math.max(70, Number(document.getElementById("new-excl").value) || 70);
+      const stripeLink = document.getElementById("new-stripe-link").value.trim();
+
+      if (!title) {
+        alert("Entre un titre pour la prod.");
+        return;
+      }
+
+      state.beats.unshift({
+        id: "beat-" + Date.now(),
+        title,
+        genre,
+        prices: { mp3, wav_stems, exclusive },
+        soldExclusive: false,
+        stripeLinks: stripeLink ? { mp3: stripeLink, wav_stems: stripeLink, exclusive: stripeLink } : {}
+      });
+
+      saveState();
+      renderStore();
+      document.getElementById("new-title").value = "";
+      alert("Prod ajoutée au catalogue !");
+    }
+
+    function renderOrders() {
+      document.getElementById("orders-log").textContent =
+        state.orders.length ? JSON.stringify(state.orders, null, 2) : "Aucune commande enregistrée pour l'instant.";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    renderStore();
+    handleReturnFromStripe();
+  </script>
+</body>
+</html>
